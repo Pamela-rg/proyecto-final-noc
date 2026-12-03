@@ -52,7 +52,10 @@ estado_vol=no_disponible
 cantidad_vol=NA
 if (motor) >/dev/null 2>&1; then
   motor
-  if cantidad_vol=$("$ENGINE" exec servidor-ssh sh -ec 'find /datos -type f -perm 0777 | wc -l' 2>/dev/null); then
+  if cantidad_vol=$("$ENGINE" exec servidor-ssh sh -ec '
+    marcas=$(find /datos -type f -perm 0777 -exec printf . \;)
+    printf "%s\n" "${#marcas}"
+  ' 2>/dev/null); then
     estado_vol=completa
   fi
 fi

@@ -1,6 +1,5 @@
 /.local-tools/
 /.estado/
-/evidencias/
 /reportes/
 /respaldos/
 *.log
@@ -9,3 +8,15 @@
 *.key
 id_ed25519*
 id_operacion*
+
+# Entrega revisada. Los datos y las evidencias de trabajo siguen siendo locales.
+/evidencias/*
+!/evidencias/entrega/
+/evidencias/entrega/*
+!/evidencias/entrega/*.txt
+!/evidencias/entrega/auditoria-*.log
+!/evidencias/entrega/demostracion-final.mp4
+!/evidencias/entrega/debian/
+!/evidencias/entrega/fedora44/
+/evidencias/entrega/*/*
+!/evidencias/entrega/*/*.png

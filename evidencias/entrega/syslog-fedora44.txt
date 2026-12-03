@@ -1,0 +1,13 @@
+Linger activo
+syslog despliegue_noc: 33 mensajes
+syslog monitoreo: 8 mensajes
+syslog analisis_logs.sh: 12 mensajes
+syslog respaldo_versionado.sh: 12 mensajes
+syslog auditoria_seguridad: 13 mensajes
+syslog orquestador: 22 mensajes
+Umbral numérico inválido
+Bitácora común verificada
+ambito,archivos_0777,cobertura
+/home,0,parcial
+volumen_archivos,0,completa
+Accesos denegados en /home: 9

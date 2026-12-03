@@ -6,7 +6,7 @@ paso() { printf '\n[%s] %s\n' "$(date -Iseconds)" "$*"; }
 esperar_fallo() {
   local codigo=0
   "$@" || codigo=$?
-  [[ $codigo == 1 ]]
+  [[ $codigo == 1 ]] || { printf 'Se esperaba código 1 y se obtuvo %s\n' "$codigo" >&2; return 1; }
   printf 'Código 1 verificado\n'
 }
 paso 'Sintaxis y permisos de ejecución'
@@ -100,13 +100,22 @@ for ruta in login login admin ausente; do
   curl -sS -o /dev/null "http://127.0.0.1:8080/$ruta"
 done
 ./analisis_logs.sh
-grep -E '^Código (401|403|404): [1-9][0-9]*$' "$r"
+for codigo in 401 403 404; do
+  grep -E "^Código $codigo: [1-9][0-9]*$" "$r"
+done
 paso 'Respaldo repetido, SHA-256 e historial'
 ./respaldo_versionado.sh
 primero=$(git -C respaldos rev-parse HEAD)
 ./respaldo_versionado.sh
 [[ $(git -C respaldos rev-parse HEAD^) == "$primero" ]]
 (cd respaldos && sha256sum -c SHA256SUMS)
+restauracion=$(mktemp -d "$STATE/prueba-restauracion.XXXXXX")
+trap 'rm -rf -- "$restauracion"' EXIT
+git clone -q --no-local respaldos "$restauracion/copia"
+(cd "$restauracion/copia" && sha256sum -c SHA256SUMS && git fsck --no-dangling)
+rm -rf -- "$restauracion"
+trap - EXIT
+printf 'Restauración temporal e integridad Git verificadas\n'
 paso 'Auditoría individual, global y usuario inexistente'
 ./auditoria_seguridad.sh root
 grep -F ',root,' reportes/auditoria_usuarios.csv

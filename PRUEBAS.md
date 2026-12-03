@@ -46,3 +46,23 @@ Fedora conserva SELinux en modo enforcing. El primer intento del instalador no e
 En ambos sistemas se verificaron red, puertos, montajes, autenticación por clave, SFTP, recuperación del portal, alertas sin correo, rankings de cinco entradas, archivos y usuarios sintéticos, copias por SCP, hashes, commits de respaldo y opciones del orquestador. Se verificó código 1 en los fallos controlados y la continuidad de la operación posterior. La auditoría de `/home` fue parcial en ambas VMs, con nueve accesos denegados en cada una. La cobertura del volumen fue completa.
 
 Las salidas por sistema están en `evidencias/*_debian-revalidacion.txt` y `evidencias/*_fedora44-validacion.txt`. El índice de capturas, los reportes y las bitácoras originales quedan en `evidencias/`.
+
+## Aceptación final en las VMs existentes
+
+El 2 de diciembre de 2026 se ejecutó la suite con Podman rootless en Debian 13.7 (5.4.2) y Fedora 44 (5.8.1, SELinux enforcing). La primera ejecución de la revisión reforzada falló en ambos invitados al expandir una variable destinada al intérprete del contenedor. Se corrigió la cita y se mantuvo la propagación de errores de `find`. La repetición final devolvió **0 en ambos sistemas**. Los hashes de los dos archivos probados aparecen en sus respectivas salidas.
+
+| Requisito | Resultado y evidencia |
+| --- | --- |
+| Seis scripts y manejo de errores | Sintaxis Bash y permisos de ejecución verificados. El fallo del umbral inválido produjo código 1, quedó en syslog y la operación siguiente terminó con 0. [Debian](evidencias/entrega/suite-debian.txt), [Fedora](evidencias/entrega/suite-fedora44.txt). |
+| Arquitectura y despliegue | Tres servicios activos con Podman, red `red-segura`, volúmenes compartidos y publicaciones 2222, 8080 y 2223 en loopback. Se conservaron IDs en el redepliegue y se recuperó el portal detenido. La instalación y el primer despliegue están registrados en las secciones anteriores. |
+| SSH y persistencia | Se comprobó acceso con clave, rechazo sin clave en ambos servidores, SCP y SFTP con comparación de contenido. Después de cerrar SSH se abrió una conexión nueva y los tres servicios seguían activos. |
+| Monitoreo | Se generaron TXT y CSV. Los umbrales normales no agregaron alertas y los excedidos escribieron alertas locales de disco y memoria. |
+| Análisis | La prueba sintética produjo cinco peticiones, cuatro errores 4xx/5xx y 300 bytes. Se verificaron los 401 repetidos, la ruta de administración, una IP externa, el orden y el límite de los rankings, y los códigos 401, 403 y 404 en los datos obtenidos por SCP. |
+| Respaldo y restauración | Dos instantáneas Git consecutivas, SHA-256 de `access.log` y `nginx.conf`, clon temporal y `git fsck` con código 0. |
+| Auditoría | Detectó las cuatro anomalías sintéticas de cuenta y el archivo 0777 desechable. Se auditaron `/home` y el volumen sin cambiar permisos de datos reales. En ambas VMs el volumen tuvo cobertura completa. En `/home` hubo nueve denegaciones de acceso por VM con la cuenta de laboratorio y la cobertura fue parcial. [Debian](evidencias/entrega/syslog-debian.txt), [Fedora](evidencias/entrega/syslog-fedora44.txt). |
+| Orquestador | Se probaron ayuda, las cuatro operaciones, ejecución conjunta, opción inválida y continuidad tras un fallo. |
+| Syslog y bitácora | `/dev/log` activo y entradas de los seis scripts confirmadas en ambas VMs. Formato de tres campos verificado. [Bitácora Debian](evidencias/entrega/auditoria-debian.log), [bitácora Fedora](evidencias/entrega/auditoria-fedora44.log). |
+| Capturas y video | [Capturas Debian](evidencias/entrega/debian), [capturas Fedora](evidencias/entrega/fedora44), [manifiesto](evidencias/entrega/SHA256SUMS.txt) y [video nuevo](evidencias/entrega/demostracion-final.mp4) de 6:00, compuesto con capturas reales y decodificado de principio a fin. El video anterior se preservó localmente. |
+| README e historial | [Instrucciones](README.md) para instalar, desplegar, operar, probar, recuperar y usar cron. El historial de `main` ya tenía 11 commits significativos antes de este cierre. |
+
+Podman cubre el requisito del motor. El fallo previo de sockets del entorno aislado no se reprodujo en las VMs. Los comandos se ejecutaron con la cuenta de laboratorio y sin elevar privilegios. La auditoría completa de los subárboles protegidos de `/home` requeriría que un administrador autorizado realice una lectura con permisos suficientes.

@@ -1,0 +1,7 @@
+Código de salida observado: 1
+
+[2026-12-02T23:35:09-06:00] Auditoría individual, global y usuario inexistente
+./auditoria_seguridad.sh: line 60: marcas: unbound variable
+Auditoría del volumen pendiente
+Error en auditoria_seguridad.sh, línea 69, código original 1
+Error en verificar.sh, línea 120, código original 1

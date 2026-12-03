@@ -1,0 +1,104 @@
+2026-12-02T23:35:34-06:00
+Debian GNU/Linux 13 (trixie)
+13.7
+6.12.107+deb13-amd64
+podman version 5.4.2
+07730681df9334064e245a74f4de3a315a6105c9a7fe5cd9783c0e475391ca7c  auditoria_seguridad.sh
+dfdbad294a6d663d3f2b56a0c57f566e4d1d25370dfcb999cca658ede4a4e45a  pruebas/verificar.sh
+
+[2026-12-02T23:35:34-06:00] Sintaxis y permisos de ejecución
+
+[2026-12-02T23:35:34-06:00] Despliegue, puertos y permisos efectivos de SSH
+Portal NOC de laboratorio
+true
+red-segura
+2222/tcp -> 127.0.0.1:2222
+true
+red-segura
+80/tcp -> 127.0.0.1:8080
+true
+red-segura
+22/tcp -> 127.0.0.1:2223
+volumen_web /srv/web
+volumen_archivos /datos
+SSH sin clave denegado (puerto 2222)
+SSH sin clave denegado (puerto 2223)
+SFTP: escritura y lectura idénticas
+
+[2026-12-02T23:35:36-06:00] Redepliegue y recuperación del portal sin cambio de IDs
+Portal NOC de laboratorio
+Portal NOC de laboratorio
+
+[2026-12-02T23:35:40-06:00] Monitoreo, umbrales normales y alertas locales
+fecha,disco_pct,memoria_pct,carga_1m
+Umbrales normales: TXT y CSV generados sin alertas nuevas
+2026-12-02T23:35:40-06:00 | Umbral superado: disco 8 > 0
+2026-12-02T23:35:40-06:00 | Umbral superado: memoria 10.64 > 0
+
+[2026-12-02T23:35:40-06:00] Análisis sintético y análisis vía SCP
+Total: 5
+Errores 4xx/5xx (BRE): 4
+Bytes: 300
+192.0.2.10 2
+198.51.100.20 /admin 403 40
+198.51.100.20
+Total: 21
+Código 200: 21
+Bytes: 210
+Top 5 IPs ordenado y truncado
+Top 5 rutas ordenado y truncado
+Código 401: 12
+Código 403: 6
+Código 404: 6
+
+[2026-12-02T23:35:41-06:00] Respaldo repetido, SHA-256 e historial
+access.log: OK
+nginx.conf: OK
+access.log: OK
+nginx.conf: OK
+access.log: OK
+nginx.conf: OK
+access.log: OK
+nginx.conf: OK
+Restauración temporal e integridad Git verificadas
+
+[2026-12-02T23:35:42-06:00] Auditoría individual, global y usuario inexistente
+1,root,grupos_secundarios_vacios
+Usuario inexistente
+Error en auditoria_seguridad.sh, línea 14, código original 1
+Código 1 verificado
+volumen_archivos,1,completa
+1,regular,home_inexistente;shell_no_estandar;uid_duplicado;grupos_secundarios_vacios
+
+[2026-12-02T23:35:44-06:00] Orquestador, rutas exitosas y error controlado
+Uso: orquestador.sh [-m] [-l] [-r] [-a] [-t] [-h]
+Uso: orquestador.sh [-m] [-l] [-r] [-a] [-t] [-h]
+Opción inválida
+Error en orquestador.sh, línea 31, código original 1
+Código 1 verificado
+Opción -m ejecutada con código 0
+Opción -l ejecutada con código 0
+access.log: OK
+nginx.conf: OK
+Opción -r ejecutada con código 0
+Opción -a ejecutada con código 0
+Umbral numérico inválido
+Error en monitoreo.sh, línea 11, código original 1
+Código 1 verificado
+2026-12-02T23:35:46-06:00 | monitoreo.sh | fin | código=1
+2026-12-02T23:35:46-06:00 | analisis_logs.sh | fin | código=0
+access.log: OK
+nginx.conf: OK
+2026-12-02T23:35:46-06:00 | monitoreo.sh | fin | código=0
+2026-12-02T23:35:46-06:00 | analisis_logs.sh | fin | código=0
+2026-12-02T23:35:47-06:00 | respaldo_versionado.sh | fin | código=0
+2026-12-02T23:35:48-06:00 | auditoria_seguridad.sh | fin | código=0
+
+[2026-12-02T23:35:48-06:00] Todas las comprobaciones de este entorno pasaron
+2026-12-02T23:35:48-06:00
+servidor-archivos Up 2 hours
+servidor-ssh Up 2 hours
+servidor-web Up 9 seconds
+Portal NOC de laboratorio
+Persistencia en conexión SSH nueva: 0
+Código final: 0

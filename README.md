@@ -87,3 +87,11 @@ La VM `fedora44-noc-lab` usa QEMU/KVM, 4 vCPU, 6 GiB de RAM, disco QCOW2 de 32 G
 En una instalación mínima incluya `systemd-pam` junto con Podman, passt, Netavark, Aardvark DNS, OpenSSH cliente y servidor, git-core, curl, procps-ng e iproute. Habilite la persistencia de la cuenta de laboratorio mediante `loginctl enable-linger` con privilegios dentro del invitado. Mantenga SELinux en modo enforcing. La máquina local se administra con `.estado/fedora44-noc-lab/conectar`, o con `.estado/fedora44-noc-lab/arrancar` si está apagada.
 
 La suite comprueba también los límites de los rankings, los umbrales normales y excedidos, los casos sintéticos de usuarios y la propagación de errores del orquestador. La auditoría de `/home` cuenta accesos denegados y omite las rutas de los reportes.
+
+## Evidencia de entrega
+
+La [matriz de aceptación](PRUEBAS.md) enlaza las salidas de Debian 13.7 y Fedora 44. El directorio [evidencias/entrega](evidencias/entrega) contiene capturas de terminal, bitácoras de las pruebas y la [demostración de seis minutos](evidencias/entrega/demostracion-final.mp4). Compruebe su integridad desde la raíz con `sha256sum -c evidencias/entrega/SHA256SUMS.txt`.
+
+Repita la suite en cada VM con `NOC_ENGINE=podman ./pruebas/verificar.sh`. La suite clona el repositorio de respaldos en un directorio temporal, verifica SHA-256 y ejecuta `git fsck`. Las pruebas usan alertas en archivo y no requieren correo. Al concluir, abra una conexión SSH nueva y confirme con `podman ps` y `curl -fsS http://127.0.0.1:8080/` que los servicios siguen activos.
+
+La bitácora operativa `auditoria.log` se genera en cada instalación. En Git se incluyen extractos de las dos ejecuciones de cierre con formato `fecha | script | mensaje`, además de salidas revisadas, capturas y video. El historial operativo del anfitrión, las claves, los discos, las ISO, los bundles y los demás archivos de trabajo se conservan localmente.
