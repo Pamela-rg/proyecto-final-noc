@@ -14,8 +14,9 @@ id_operacion*
 !/evidencias/entrega/
 /evidencias/entrega/*
 !/evidencias/entrega/*.txt
+!/evidencias/entrega/*_organizacion-*.png
 !/evidencias/entrega/auditoria-*.log
-!/evidencias/entrega/demostracion-final.mp4
+!/evidencias/entrega/video-demostrativo-noc.mp4
 !/evidencias/entrega/debian/
 !/evidencias/entrega/fedora44/
 /evidencias/entrega/*/*

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 TAG=orquestador
-source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/comun.sh"
 
 # Se agotan las operaciones seleccionadas aunque alguna falle.
 uso() { printf 'Uso: orquestador.sh [-m] [-l] [-r] [-a] [-t] [-h]\n'; }
@@ -9,8 +9,8 @@ operacion() {
   local nombre=$1 codigo=0
   printf '%s | %s | inicio\n' "$(date -Iseconds)" "$nombre" >> "$BASE/operaciones.log"
   registro "Inicio: $nombre"
-  if [[ -f $BASE/$nombre && -x $BASE/$nombre ]]; then
-    "$BASE/$nombre" || codigo=$?
+  if [[ -f $BASE/scripts/$nombre && -x $BASE/scripts/$nombre ]]; then
+    "$BASE/scripts/$nombre" || codigo=$?
   else
     codigo=1
     registro "Script ausente o no ejecutable: $nombre"

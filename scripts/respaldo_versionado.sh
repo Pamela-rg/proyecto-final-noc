@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/comun.sh"
 
 # El Bastion toma una copia estable y calcula su huella antes de SCP.
 exec 9>"$STATE/respaldo.lock"

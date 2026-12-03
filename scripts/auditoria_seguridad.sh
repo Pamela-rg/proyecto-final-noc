@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 TAG=auditoria_seguridad
-source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/comun.sh"
 
 # Las cuentas se consultan por nombre. Los reportes usan ordinales de esta
 # ejecución y omiten nombres, rutas, UID exactos y pertenencias de grupo.

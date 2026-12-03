@@ -1,0 +1,14 @@
+2026-12-03T00:02:41-06:00
+Raíz Git: /home/pamela/proyecto_final
+
+scripts/analisis_logs.sh  ejecutable, sintaxis OK
+scripts/auditoria_seguridad.sh  ejecutable, sintaxis OK
+scripts/desplegar_entorno.sh  ejecutable, sintaxis OK
+scripts/monitoreo.sh  ejecutable, sintaxis OK
+scripts/orquestador.sh  ejecutable, sintaxis OK
+scripts/respaldo_versionado.sh  ejecutable, sintaxis OK
+
+Auxiliares y suite: sintaxis OK
+README.md: presente
+Video único en entrega:
+video-demostrativo-noc.mp4

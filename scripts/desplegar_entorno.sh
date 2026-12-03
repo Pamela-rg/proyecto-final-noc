@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 TAG=despliegue_noc
-source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/comun.sh"
 
 # Solo se adoptan recursos marcados por este proyecto.
 label=org.proyecto.noc

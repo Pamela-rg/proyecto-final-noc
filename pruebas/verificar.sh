@@ -10,9 +10,9 @@ esperar_fallo() {
   printf 'Código 1 verificado\n'
 }
 paso 'Sintaxis y permisos de ejecución'
-for script in ./*.sh; do [[ -x $script ]]; bash -n "$script"; done
+for script in ./scripts/*.sh; do [[ -x $script ]]; bash -n "$script"; done
 paso 'Despliegue, puertos y permisos efectivos de SSH'
-./desplegar_entorno.sh
+./scripts/desplegar_entorno.sh
 motor
 transporte
 for servicio in servidor-ssh servidor-web servidor-archivos; do
@@ -49,26 +49,26 @@ ids() {
   "$ENGINE" network inspect --format '{{.ID}}' red-segura
 }
 antes=$(ids)
-./desplegar_entorno.sh
+./scripts/desplegar_entorno.sh
 [[ $(ids) == "$antes" ]]
 "$ENGINE" stop servidor-web >/dev/null
-./desplegar_entorno.sh
+./scripts/desplegar_entorno.sh
 [[ $(ids) == "$antes" ]]
 paso 'Monitoreo, umbrales normales y alertas locales'
 cantidad_alertas() {
   if [[ -e alertas.log ]]; then wc -l < alertas.log; else printf '0\n'; fi
 }
 anteriores=$(cantidad_alertas)
-NOC_DISCO_MAX=100 NOC_MEM_MAX=100 NOC_CARGA_MAX=999999 ./monitoreo.sh
+NOC_DISCO_MAX=100 NOC_MEM_MAX=100 NOC_CARGA_MAX=999999 ./scripts/monitoreo.sh
 [[ $(cantidad_alertas) == "$anteriores" ]]
 [[ -s reportes/monitoreo.txt && -s reportes/monitoreo.csv ]]
 grep -E '^fecha,|^Fecha,' reportes/monitoreo.csv
 printf 'Umbrales normales: TXT y CSV generados sin alertas nuevas\n'
-NOC_DISCO_MAX=0 NOC_MEM_MAX=0 ./monitoreo.sh
+NOC_DISCO_MAX=0 NOC_MEM_MAX=0 ./scripts/monitoreo.sh
 grep -F 'Umbral superado: disco' alertas.log | tail -n1
 grep -F 'Umbral superado: memoria' alertas.log | tail -n1
 paso 'Análisis sintético y análisis vía SCP'
-./analisis_logs.sh fixtures/access.txt
+./scripts/analisis_logs.sh fixtures/access.txt
 r=reportes/reporte_logs_$(date +%F).txt
 grep -Fx 'Total: 5' "$r"
 grep -Fx 'Errores 4xx/5xx (BRE): 4' "$r"
@@ -83,7 +83,7 @@ for n in {1..6}; do
     printf '192.0.2.%s - - [02/Dec/2026:19:00:00 +0000] "GET /ruta%s HTTP/1.1" 200 10 "-" "NOC"\n' "$n" "$n"
   done
 done > "$ranking"
-./analisis_logs.sh "$ranking"
+./scripts/analisis_logs.sh "$ranking"
 grep -Fx 'Total: 21' "$r"
 grep -Fx 'Código 200: 21' "$r"
 grep -Fx 'Bytes: 210' "$r"
@@ -99,14 +99,14 @@ trap - EXIT
 for ruta in login login admin ausente; do
   curl -sS -o /dev/null "http://127.0.0.1:8080/$ruta"
 done
-./analisis_logs.sh
+./scripts/analisis_logs.sh
 for codigo in 401 403 404; do
   grep -E "^Código $codigo: [1-9][0-9]*$" "$r"
 done
 paso 'Respaldo repetido, SHA-256 e historial'
-./respaldo_versionado.sh
+./scripts/respaldo_versionado.sh
 primero=$(git -C respaldos rev-parse HEAD)
-./respaldo_versionado.sh
+./scripts/respaldo_versionado.sh
 [[ $(git -C respaldos rev-parse HEAD^) == "$primero" ]]
 (cd respaldos && sha256sum -c SHA256SUMS)
 restauracion=$(mktemp -d "$STATE/prueba-restauracion.XXXXXX")
@@ -117,15 +117,15 @@ rm -rf -- "$restauracion"
 trap - EXIT
 printf 'Restauración temporal e integridad Git verificadas\n'
 paso 'Auditoría individual, global y usuario inexistente'
-./auditoria_seguridad.sh root
+./scripts/auditoria_seguridad.sh root
 grep -F ',root,' reportes/auditoria_usuarios.csv
-esperar_fallo ./auditoria_seguridad.sh noc-inexistente-prueba
+esperar_fallo ./scripts/auditoria_seguridad.sh noc-inexistente-prueba
 # El único cambio de permisos ocurre al crear un archivo sintético desechable.
 archivo_demo=$("$ENGINE" exec servidor-archivos mktemp /datos/.noc-prueba-0777.XXXXXX)
 limpiar() { "$ENGINE" exec servidor-archivos rm -f -- "$archivo_demo"; }
 trap limpiar EXIT
 "$ENGINE" exec servidor-archivos chmod 0777 "$archivo_demo"
-./auditoria_seguridad.sh
+./scripts/auditoria_seguridad.sh
 grep -E '^volumen_archivos,[1-9][0-9]*,completa$' reportes/auditoria_permisos.csv
 limpiar
 trap - EXIT
@@ -149,21 +149,21 @@ case "$*" in
 esac
 MOCK
 chmod +x "$cuentas/getent" "$cuentas/id"
-PATH="$cuentas:$PATH" ./auditoria_seguridad.sh noc-sintetico
+PATH="$cuentas:$PATH" ./scripts/auditoria_seguridad.sh noc-sintetico
 grep -Fx '1,regular,home_inexistente;shell_no_estandar;uid_duplicado;grupos_secundarios_vacios' reportes/auditoria_usuarios.csv
 rm -rf -- "$cuentas"
 trap - EXIT
 paso 'Orquestador, rutas exitosas y error controlado'
-./orquestador.sh -h
-esperar_fallo ./orquestador.sh -z
+./scripts/orquestador.sh -h
+esperar_fallo ./scripts/orquestador.sh -z
 for opcion in m l r a; do
-  ./orquestador.sh "-$opcion"
+  ./scripts/orquestador.sh "-$opcion"
   printf 'Opción -%s ejecutada con código 0\n' "$opcion"
 done
-esperar_fallo env NOC_DISCO_MAX=invalido ./orquestador.sh -m -l
+esperar_fallo env NOC_DISCO_MAX=invalido ./scripts/orquestador.sh -m -l
 tail -4 operaciones.log | grep -F 'monitoreo.sh | fin | código=1'
 tail -2 operaciones.log | grep -F 'analisis_logs.sh | fin | código=0'
-./orquestador.sh -t
+./scripts/orquestador.sh -t
 for script in monitoreo analisis_logs respaldo_versionado auditoria_seguridad; do
   grep -F "$script.sh | fin | código=0" operaciones.log | tail -n1
 done

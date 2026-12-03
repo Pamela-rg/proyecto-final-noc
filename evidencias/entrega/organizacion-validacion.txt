@@ -1,0 +1,16 @@
+2026-12-03T00:02:41-06:00
+
+Pruebas de ejecución en copia temporal
+Uso: orquestador.sh [-m] [-l] [-r] [-a] [-t] [-h]
+Total: 5
+Bytes: 300
+2026-12-03T00:02:41-06:00 | monitoreo.sh | fin | código=0
+Opción inválida: código 1 esperado
+
+Verificación del video final
+codec_name=h264
+duration=360.000000
+Decodificación completa: código 0
+Detección de negro: 0 intervalos
+evidencias/entrega/video-demostrativo-noc.mp4: OK
+Contenido revisado: 20 segmentos con salida de Debian y Fedora

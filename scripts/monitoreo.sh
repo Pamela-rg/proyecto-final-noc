@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 TAG=monitoreo
-source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/comun.sh"
 
 # Métrica agregada del host. No se guardan usuarios ni argumentos de procesos.
 disco_max=${NOC_DISCO_MAX:-80}

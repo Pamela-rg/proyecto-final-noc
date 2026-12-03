@@ -62,7 +62,13 @@ El 2 de diciembre de 2026 se ejecutó la suite con Podman rootless en Debian 13.
 | Auditoría | Detectó las cuatro anomalías sintéticas de cuenta y el archivo 0777 desechable. Se auditaron `/home` y el volumen sin cambiar permisos de datos reales. En ambas VMs el volumen tuvo cobertura completa. En `/home` hubo nueve denegaciones de acceso por VM con la cuenta de laboratorio y la cobertura fue parcial. [Debian](evidencias/entrega/syslog-debian.txt), [Fedora](evidencias/entrega/syslog-fedora44.txt). |
 | Orquestador | Se probaron ayuda, las cuatro operaciones, ejecución conjunta, opción inválida y continuidad tras un fallo. |
 | Syslog y bitácora | `/dev/log` activo y entradas de los seis scripts confirmadas en ambas VMs. Formato de tres campos verificado. [Bitácora Debian](evidencias/entrega/auditoria-debian.log), [bitácora Fedora](evidencias/entrega/auditoria-fedora44.log). |
-| Capturas y video | [Capturas Debian](evidencias/entrega/debian), [capturas Fedora](evidencias/entrega/fedora44), [manifiesto](evidencias/entrega/SHA256SUMS.txt) y [video nuevo](evidencias/entrega/demostracion-final.mp4) de 6:00, compuesto con capturas reales y decodificado de principio a fin. El video anterior se preservó localmente. |
+| Capturas y video | [Capturas Debian](evidencias/entrega/debian), [capturas Fedora](evidencias/entrega/fedora44), [manifiesto](evidencias/entrega/SHA256SUMS.txt) y [video nuevo](evidencias/entrega/video-demostrativo-noc.mp4) de 6:00, compuesto con capturas reales y decodificado de principio a fin. El video anterior se preservó localmente. |
 | README e historial | [Instrucciones](README.md) para instalar, desplegar, operar, probar, recuperar y usar cron. El historial de `main` ya tenía 11 commits significativos antes de este cierre. |
 
 Podman cubre el requisito del motor. El fallo previo de sockets del entorno aislado no se reprodujo en las VMs. Los comandos se ejecutaron con la cuenta de laboratorio y sin elevar privilegios. La auditoría completa de los subárboles protegidos de `/home` requeriría que un administrador autorizado realice una lectura con permisos suficientes.
+
+## Validación de la estructura de entrega
+
+El 3 de diciembre de 2026 se movieron los seis scripts a `scripts/`. Se verificaron sus permisos de ejecución, la sintaxis de los seis y de los auxiliares Bash, y las rutas del orquestador. En una copia temporal, el análisis sintético reportó cinco peticiones y 300 bytes. El orquestador mostró la ayuda, ejecutó monitoreo con código 0 y rechazó una opción inválida con código 1. Para esta revisión se usaron pruebas locales que no requieren detener servicios ni entrar en las VMs.
+
+El video conservó su SHA-256 después del cambio de nombre. Se decodificaron los seis minutos completos, sin intervalos negros detectados, y se revisaron visualmente los 20 segmentos. [Estructura](evidencias/entrega/organizacion-estructura.txt) · [Validaciones](evidencias/entrega/organizacion-validacion.txt)

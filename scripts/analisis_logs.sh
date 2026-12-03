@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/comun.sh"
 
 # El argumento local permite una prueba explícita con datos sintéticos.
 (( $# <= 1 )) || fallar 'Uso: analisis_logs.sh [access.log sintético]'
