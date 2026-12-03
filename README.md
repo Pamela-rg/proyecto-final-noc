@@ -69,3 +69,11 @@ Cron opcional, con el motor ya accesible para la cuenta que ejecuta cron.
 - [Podman run](https://docs.podman.io/en/stable/markdown/podman-run.1.html)
 - [Docker run](https://docs.docker.com/reference/cli/docker/container/run/)
 - [Publicación de puertos en Docker](https://docs.docker.com/engine/network/port-publishing/)
+
+## Laboratorio Debian aislado
+
+La máquina virtual `noc-debian-lab` se preparó con la ISO oficial de Debian 13.7.0 amd64 netinst y QEMU/KVM. Su directorio local `.estado/noc-debian-lab/` contiene el disco QCOW2, la configuración de arranque y la identidad de transporte. Esos archivos están excluidos de Git. La VM tiene 4 vCPU, 4096 MiB de RAM, un disco de 24 GiB y NAT de usuario. Su SSH solo se reenvía al anfitrión en `127.0.0.1:49222`. Los tres puertos NOC se publican en el loopback del invitado.
+
+Para entrar en esta VM desde el anfitrión, use `.estado/noc-debian-lab/conectar` desde el directorio del proyecto. Si está apagada, ejecute primero `.estado/noc-debian-lab/arrancar`. Dentro del invitado, `cd ~/proyecto_final && NOC_ENGINE=podman ./pruebas/verificar.sh` repite la suite. La ISO de la instalación se verificó con el manifiesto oficial SHA-256. La conexión al invitado valida la clave de host obtenida desde su consola.
+
+Para repetir la instalación en otra máquina, use una ISO oficial amd64, disco virtual dedicado, NAT de usuario con una publicación SSH en loopback y un usuario del laboratorio con autenticación por clave. Instale Podman, uidmap, passt, git, curl, procps y los paquetes cliente y servidor de OpenSSH. Copie el código versionado a `~/proyecto_final` dentro de la VM. Consulte la [guía de instalación automatizada de Debian](https://www.debian.org/releases/trixie/amd64/apbs04.en.html) y la [documentación de QEMU](https://www.qemu.org/docs/master/system/invocation.html) para preparar una instalación desatendida.
