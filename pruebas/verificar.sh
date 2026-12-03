@@ -54,7 +54,16 @@ antes=$(ids)
 "$ENGINE" stop servidor-web >/dev/null
 ./desplegar_entorno.sh
 [[ $(ids) == "$antes" ]]
-paso 'Monitoreo y alertas locales'
+paso 'Monitoreo, umbrales normales y alertas locales'
+cantidad_alertas() {
+  if [[ -e alertas.log ]]; then wc -l < alertas.log; else printf '0\n'; fi
+}
+anteriores=$(cantidad_alertas)
+NOC_DISCO_MAX=100 NOC_MEM_MAX=100 NOC_CARGA_MAX=999999 ./monitoreo.sh
+[[ $(cantidad_alertas) == "$anteriores" ]]
+[[ -s reportes/monitoreo.txt && -s reportes/monitoreo.csv ]]
+grep -E '^fecha,|^Fecha,' reportes/monitoreo.csv
+printf 'Umbrales normales: TXT y CSV generados sin alertas nuevas\n'
 NOC_DISCO_MAX=0 NOC_MEM_MAX=0 ./monitoreo.sh
 grep -F 'Umbral superado: disco' alertas.log | tail -n1
 grep -F 'Umbral superado: memoria' alertas.log | tail -n1
@@ -67,6 +76,26 @@ grep -Fx 'Bytes: 300' "$r"
 grep -Fx '192.0.2.10 2' "$r"
 grep -Fx '198.51.100.20 /admin 403 40' "$r"
 grep -Fx '198.51.100.20' "$r"
+ranking=$(mktemp "$STATE/ranking.XXXXXX")
+trap 'rm -f -- "$ranking"' EXIT
+for n in {1..6}; do
+  for ((i=0; i<7-n; i++)); do
+    printf '192.0.2.%s - - [02/Dec/2026:19:00:00 +0000] "GET /ruta%s HTTP/1.1" 200 10 "-" "NOC"\n' "$n" "$n"
+  done
+done > "$ranking"
+./analisis_logs.sh "$ranking"
+grep -Fx 'Total: 21' "$r"
+grep -Fx 'Código 200: 21' "$r"
+grep -Fx 'Bytes: 210' "$r"
+for seccion in IPs rutas; do
+  prefijo=192.0.2.
+  [[ $seccion != rutas ]] || prefijo=/ruta
+  esperado=$(for n in {1..5}; do printf '%s %s%s\n' "$((7-n))" "$prefijo" "$n"; done)
+  [[ $(awk -v inicio="Top 5 $seccion" '$0==inicio {p=1;next} p && NF==0 {exit} p{print}' "$r") == "$esperado" ]]
+  printf 'Top 5 %s ordenado y truncado\n' "$seccion"
+done
+rm -f -- "$ranking"
+trap - EXIT
 for ruta in login login admin ausente; do
   curl -sS -o /dev/null "http://127.0.0.1:8080/$ruta"
 done
@@ -91,9 +120,40 @@ trap limpiar EXIT
 grep -E '^volumen_archivos,[1-9][0-9]*,completa$' reportes/auditoria_permisos.csv
 limpiar
 trap - EXIT
+cuentas=$(mktemp -d "$STATE/prueba-cuentas.XXXXXX")
+trap 'rm -rf -- "$cuentas"' EXIT
+cat > "$cuentas/getent" <<'MOCK'
+#!/usr/bin/env bash
+case "$*" in
+  passwd|'passwd -- noc-sintetico')
+    printf '%s\n' 'noc-sintetico:x:61000:61000::/nonexistent/noc-fixture:/bin/noc-shell'
+    [[ $# != 1 ]] || printf '%s\n' 'noc-duplicado:x:61000:61000::/nonexistent:/bin/sh'
+    ;;
+  *) exec /usr/bin/getent "$@" ;;
+esac
+MOCK
+cat > "$cuentas/id" <<'MOCK'
+#!/usr/bin/env bash
+case "$*" in
+  '-u -- noc-sintetico'|'-G -- noc-sintetico') echo 61000 ;;
+  *) exec /usr/bin/id "$@" ;;
+esac
+MOCK
+chmod +x "$cuentas/getent" "$cuentas/id"
+PATH="$cuentas:$PATH" ./auditoria_seguridad.sh noc-sintetico
+grep -Fx '1,regular,home_inexistente;shell_no_estandar;uid_duplicado;grupos_secundarios_vacios' reportes/auditoria_usuarios.csv
+rm -rf -- "$cuentas"
+trap - EXIT
 paso 'Orquestador, rutas exitosas y error controlado'
 ./orquestador.sh -h
 esperar_fallo ./orquestador.sh -z
+for opcion in m l r a; do
+  ./orquestador.sh "-$opcion"
+  printf 'Opción -%s ejecutada con código 0\n' "$opcion"
+done
+esperar_fallo env NOC_DISCO_MAX=invalido ./orquestador.sh -m -l
+tail -4 operaciones.log | grep -F 'monitoreo.sh | fin | código=1'
+tail -2 operaciones.log | grep -F 'analisis_logs.sh | fin | código=0'
 ./orquestador.sh -t
 for script in monitoreo analisis_logs respaldo_versionado auditoria_seguridad; do
   grep -F "$script.sh | fin | código=0" operaciones.log | tail -n1

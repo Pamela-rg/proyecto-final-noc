@@ -42,9 +42,12 @@ while IFS=: read -r usuario _ uid _ _ home shell; do
 done < "$tmp/seleccion"
 awk 'BEGIN {print "cuenta,clase,hallazgos"} {print}' "$tmp/cuentas" > "$REPORT/auditoria_usuarios.csv"
 estado_home=completa
-if ! cantidad_home=$(find /home -xdev -type f -perm 0777 -printf . 2>/dev/null | wc -c); then
+# Los diagnósticos se cuentan en memoria y nunca se guardan rutas personales.
+if ! inaccesibles=$({ find /home -xdev -type f -perm 0777 -printf . 2>&1 >&3; } \
+    3>"$tmp/marcas" | awk '/Permission denied$/ {n++} END {print n+0}'); then
   estado_home=parcial
 fi
+cantidad_home=$(wc -c < "$tmp/marcas")
 estado_vol=no_disponible
 cantidad_vol=NA
 if (motor) >/dev/null 2>&1; then
@@ -55,7 +58,7 @@ if (motor) >/dev/null 2>&1; then
 fi
 printf 'ambito,archivos_0777,cobertura\n/home,%s,%s\nvolumen_archivos,%s,%s\n' \
   "$cantidad_home" "$estado_home" "$cantidad_vol" "$estado_vol" > "$REPORT/auditoria_permisos.csv"
-printf 'Cuentas auditadas: %s\n/home 0777: %s (%s)\nVolumen 0777: %s (%s)\n' \
-  "$n" "$cantidad_home" "$estado_home" "$cantidad_vol" "$estado_vol" > "$REPORT/auditoria.txt"
+printf 'Cuentas auditadas: %s\n/home 0777: %s (%s)\nAccesos denegados en /home: %s\nVolumen 0777: %s (%s)\n' \
+  "$n" "$cantidad_home" "$estado_home" "$inaccesibles" "$cantidad_vol" "$estado_vol" > "$REPORT/auditoria.txt"
 registro "Auditoría registrada: cuentas=$n; /home=$estado_home; volumen=$estado_vol"
 [[ $estado_vol == completa ]] || fallar 'Auditoría del volumen pendiente'
