@@ -1,0 +1,5 @@
+FROM docker.io/library/alpine:3.23
+RUN apk add --no-cache openssh-server openssh-sftp-server  && adduser -D -s /bin/sh noc  && passwd -u noc
+COPY sshd_config /etc/ssh/sshd_config
+COPY archivos-entrada.sh /usr/local/bin/archivos-entrada
+ENTRYPOINT ["/usr/local/bin/archivos-entrada"]

@@ -1,0 +1,12 @@
+Port 22
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+AuthenticationMethods publickey
+AllowUsers noc
+AuthorizedKeysFile /etc/noc/authorized_keys
+StrictModes yes
+DisableForwarding yes
+Subsystem sftp internal-sftp
+ForceCommand internal-sftp -d /datos
+HostKey /hostkeys/ssh_host_ed25519_key
