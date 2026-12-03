@@ -34,7 +34,7 @@ motor() {
   fallar 'Docker o Podman operativo requerido'
 }
 transporte() {
-  SSH_OPTS=(-i "$STATE/id_ed25519" -o IdentitiesOnly=yes -o IdentityAgent=none
+  SSH_OPTS=(-o IdentityFile="$STATE/id_operacion" -o IdentitiesOnly=yes -o IdentityAgent=none
     -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$STATE/known_hosts"
     -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=5 -o LogLevel=ERROR)
   BASTION=noc@127.0.0.1

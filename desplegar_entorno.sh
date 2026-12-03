@@ -5,8 +5,10 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
 
 # Solo se adoptan recursos marcados por este proyecto.
 label=org.proyecto.noc
-exec 9>"$STATE/despliegue.lock"
-flock 9
+# --close evita que los procesos persistentes del motor hereden el candado.
+if [[ ${NOC_BAJO_CANDADO:-} != 1 ]]; then
+  exec flock --close "$STATE/motor.lock" env NOC_BAJO_CANDADO=1 "$BASE/desplegar_entorno.sh" "$@"
+fi
 registro 'Inicio del despliegue'
 motor
 registro "Motor operativo: $ENGINE"
@@ -40,10 +42,20 @@ recurso volume volumen_web
 recurso volume volumen_archivos
 recurso volume noc_hostkeys_archivos
 mkdir -p "$STATE/montajes"
-if [[ ! -e $STATE/id_ed25519 ]]; then
-  ssh-keygen -q -t ed25519 -N '' -C noc-laboratorio -f "$STATE/id_ed25519"
+chmod 755 "$STATE/montajes"
+# Una clave temporal permite que ssh-copy-id instale la identidad operativa
+# sin activar contraseñas. El marcador se escribe tras retirar la temporal.
+if [[ ! -e $STATE/id_operacion ]]; then
+  ssh-keygen -q -t ed25519 -N '' -C noc-operacion -f "$STATE/id_operacion"
 fi
-ssh-keygen -y -f "$STATE/id_ed25519" > "$STATE/montajes/authorized_keys"
+if [[ -e $STATE/clave-instalada ]]; then
+  ssh-keygen -y -f "$STATE/id_operacion" > "$STATE/montajes/authorized_keys"
+else
+  if [[ ! -e $STATE/id_ed25519 ]]; then
+    ssh-keygen -q -t ed25519 -N '' -C noc-inicial -f "$STATE/id_ed25519"
+  fi
+  ssh-keygen -y -f "$STATE/id_ed25519" > "$STATE/montajes/authorized_keys"
+fi
 chmod 644 "$STATE/montajes/authorized_keys"
 install -m 644 "$BASE/infra/nginx.conf" "$STATE/montajes/nginx.conf"
 registro 'Clave pública y configuración de laboratorio preparadas'
@@ -55,6 +67,7 @@ fi
   -v volumen_web:/srv/web -v volumen_archivos:/datos --entrypoint /bin/sh "$archivo_imagen" -ec '
     umask 022
     mkdir -p /srv/web/public /srv/web/logs
+    chown noc:noc /datos
     set -C
     [ -e /srv/web/public/index.html ] || printf "%s\n" "Portal NOC de laboratorio" > /srv/web/public/index.html
     [ -e /srv/web/logs/access.log ] || touch /srv/web/logs/access.log
@@ -91,9 +104,51 @@ if [[ -e $STATE/known_hosts ]]; then
 else
   cp "$tmp" "$STATE/known_hosts"
 fi
+# La imagen desactiva la contraseña. Se exige además publickey como
+# único método, incluso en variantes que anuncian keyboard-interactive.
+ajuste=$("$ENGINE" exec servidor-ssh sh -ec '
+  config=/config/sshd/sshd_config
+  servidor=$(command -v sshd || command -v sshd.pam || true)
+  [ -n "$servidor" ] || servidor=/usr/sbin/sshd.pam
+  if "$servidor" -T -f "$config" | grep -Fxq "authenticationmethods publickey"; then
+    exit 0
+  fi
+  [ -e "$config.noc-original" ] || cp -p "$config" "$config.noc-original"
+  { printf "AuthenticationMethods publickey\nKbdInteractiveAuthentication no\n"; cat "$config"; } > "$config.noc-tmp"
+  "$servidor" -t -f "$config.noc-tmp"
+  cat "$config.noc-tmp" > "$config"
+  rm "$config.noc-tmp"
+  printf "reiniciar\n"
+')
+if [[ $ajuste == reiniciar ]]; then
+  "$ENGINE" restart servidor-ssh >/dev/null
+fi
 transporte
-# La imagen instala primero la clave. ssh-copy-id comprueba que ya tiene acceso.
-ssh-copy-id -i "$STATE/id_ed25519.pub" -p 2222 "${SSH_OPTS[@]}" "$BASTION" >/dev/null
+# Espera el socket de escucha sin generar intentos de contraseña.
+for _ in {1..20}; do
+  if ssh-keyscan -T 1 -t ed25519 -p 2222 127.0.0.1 >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+if [[ ! -e $STATE/clave-instalada ]]; then
+  if ! ssh "${SSH_OPTS[@]}" -p 2222 "$BASTION" true >/dev/null 2>&1; then
+    SSH_INICIAL=(-o IdentityFile="$STATE/id_ed25519" "${SSH_OPTS[@]:2}")
+    ssh-copy-id -f -i "$STATE/id_operacion.pub" -p 2222 "${SSH_INICIAL[@]}" "$BASTION" \
+      >/dev/null 2>&1 || fallar 'ssh-copy-id no pudo instalar la identidad operativa'
+    ssh "${SSH_OPTS[@]}" -p 2222 "$BASTION" true
+  fi
+  ssh-keygen -y -f "$STATE/id_operacion" > "$STATE/montajes/authorized_keys"
+  clave_temporal=$(awk '{print $2}' "$STATE/id_ed25519.pub")
+  ssh "${SSH_OPTS[@]}" -p 2222 "$BASTION" "sh -s -- '$clave_temporal'" <<'REVOCAR'
+set -eu
+umask 077
+cd "$HOME/.ssh"
+awk -v temporal="$1" '$2 != temporal' authorized_keys > authorized_keys.noc
+mv authorized_keys.noc authorized_keys
+REVOCAR
+  : > "$STATE/clave-instalada"
+  rm -f -- "$STATE/id_ed25519" "$STATE/id_ed25519.pub"
+  registro 'Identidad operativa copiada con ssh-copy-id; clave inicial retirada'
+fi
 ssh "${SSH_OPTS[@]}" -p 2222 "$BASTION" 'test -r /srv/web/logs/access.log && test -r /datos/bienvenida.txt'
 printf 'ls /datos/bienvenida.txt\n' | sftp -q -b - -P 2223 "${SSH_OPTS[@]}" "$BASTION" >/dev/null
 curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ | grep -Fx 'Portal NOC de laboratorio'

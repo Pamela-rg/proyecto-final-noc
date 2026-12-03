@@ -8,3 +8,4 @@
 *.pem
 *.key
 id_ed25519*
+id_operacion*

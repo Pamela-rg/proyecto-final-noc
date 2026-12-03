@@ -3,7 +3,7 @@ set -Eeuo pipefail
 TAG=monitoreo
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/comun.sh"
 
-# Metería agregada del host. No se guardan usuarios ni argumentos de procesos.
+# Métrica agregada del host. No se guardan usuarios ni argumentos de procesos.
 disco_max=${NOC_DISCO_MAX:-80}
 mem_max=${NOC_MEM_MAX:-85}
 carga_max=${NOC_CARGA_MAX:-2.0}
