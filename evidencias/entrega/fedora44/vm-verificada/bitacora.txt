@@ -1,0 +1,100 @@
+2026-12-03T00:21:14-06:00 | desplegar_entorno.sh | Inicio del despliegue
+2026-12-03T00:21:14-06:00 | desplegar_entorno.sh | Motor operativo: podman
+2026-12-03T00:21:14-06:00 | desplegar_entorno.sh | network red-segura verificado
+2026-12-03T00:21:14-06:00 | desplegar_entorno.sh | volume volumen_web verificado
+2026-12-03T00:21:14-06:00 | desplegar_entorno.sh | volume volumen_archivos verificado
+2026-12-03T00:21:14-06:00 | desplegar_entorno.sh | volume noc_hostkeys_archivos verificado
+2026-12-03T00:21:14-06:00 | desplegar_entorno.sh | Clave pública y configuración de laboratorio preparadas
+2026-12-03T00:21:15-06:00 | desplegar_entorno.sh | servidor-ssh iniciado
+2026-12-03T00:21:15-06:00 | desplegar_entorno.sh | servidor-web iniciado
+2026-12-03T00:21:15-06:00 | desplegar_entorno.sh | servidor-archivos iniciado
+2026-12-03T00:21:16-06:00 | desplegar_entorno.sh | Servicios HTTP, SSH y SFTP verificados
+2026-12-03T00:21:16-06:00 | desplegar_entorno.sh | Inicio del despliegue
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | Motor operativo: podman
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | network red-segura verificado
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | volume volumen_web verificado
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | volume volumen_archivos verificado
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | volume noc_hostkeys_archivos verificado
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | Clave pública y configuración de laboratorio preparadas
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | servidor-ssh iniciado
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | servidor-web iniciado
+2026-12-03T00:21:17-06:00 | desplegar_entorno.sh | servidor-archivos iniciado
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | Servicios HTTP, SSH y SFTP verificados
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | Inicio del despliegue
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | Motor operativo: podman
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | network red-segura verificado
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | volume volumen_web verificado
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | volume volumen_archivos verificado
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | volume noc_hostkeys_archivos verificado
+2026-12-03T00:21:18-06:00 | desplegar_entorno.sh | Clave pública y configuración de laboratorio preparadas
+2026-12-03T00:21:19-06:00 | desplegar_entorno.sh | servidor-ssh iniciado
+2026-12-03T00:21:19-06:00 | desplegar_entorno.sh | servidor-web iniciado
+2026-12-03T00:21:19-06:00 | desplegar_entorno.sh | servidor-archivos iniciado
+2026-12-03T00:21:20-06:00 | desplegar_entorno.sh | Servicios HTTP, SSH y SFTP verificados
+2026-12-03T00:21:20-06:00 | monitoreo.sh | Reportes de monitoreo actualizados
+2026-12-03T00:21:20-06:00 | monitoreo.sh | Umbral superado: disco 8 > 0
+2026-12-03T00:21:20-06:00 | monitoreo.sh | Umbral superado: memoria 10.47 > 0
+2026-12-03T00:21:20-06:00 | monitoreo.sh | Reportes de monitoreo actualizados
+2026-12-03T00:21:20-06:00 | analisis_logs.sh | Origen de análisis local
+2026-12-03T00:21:20-06:00 | analisis_logs.sh | Reporte diario de access log generado
+2026-12-03T00:21:20-06:00 | analisis_logs.sh | Origen de análisis local
+2026-12-03T00:21:20-06:00 | analisis_logs.sh | Reporte diario de access log generado
+2026-12-03T00:21:20-06:00 | analisis_logs.sh | Access log copiado por SCP
+2026-12-03T00:21:20-06:00 | analisis_logs.sh | Reporte diario de access log generado
+2026-12-03T00:21:20-06:00 | respaldo_versionado.sh | Inicio de respaldo por SSH
+2026-12-03T00:21:21-06:00 | respaldo_versionado.sh | Integridad SHA-256 del respaldo verificada
+2026-12-03T00:21:21-06:00 | respaldo_versionado.sh | Respaldo registrado en Git: c8e8573
+2026-12-03T00:21:21-06:00 | respaldo_versionado.sh | Inicio de respaldo por SSH
+2026-12-03T00:21:22-06:00 | respaldo_versionado.sh | Integridad SHA-256 del respaldo verificada
+2026-12-03T00:21:22-06:00 | respaldo_versionado.sh | Respaldo registrado en Git: 2cb606c
+2026-12-03T00:21:22-06:00 | auditoria_seguridad.sh | Inicio de auditoría de cuentas y permisos
+2026-12-03T00:21:22-06:00 | auditoria_seguridad.sh | Auditoría registrada: cuentas=1; /home=parcial; volumen=completa
+2026-12-03T00:21:22-06:00 | auditoria_seguridad.sh | Inicio de auditoría de cuentas y permisos
+2026-12-03T00:21:23-06:00 | auditoria_seguridad.sh | Usuario inexistente
+2026-12-03T00:21:23-06:00 | auditoria_seguridad.sh | Error en línea 14, código original 1
+2026-12-03T00:21:23-06:00 | auditoria_seguridad.sh | Inicio de auditoría de cuentas y permisos
+2026-12-03T00:21:23-06:00 | auditoria_seguridad.sh | Auditoría registrada: cuentas=23; /home=parcial; volumen=completa
+2026-12-03T00:21:23-06:00 | auditoria_seguridad.sh | Inicio de auditoría de cuentas y permisos
+2026-12-03T00:21:24-06:00 | auditoria_seguridad.sh | Auditoría registrada: cuentas=1; /home=parcial; volumen=completa
+2026-12-03T00:21:24-06:00 | orquestador.sh | Opción inválida
+2026-12-03T00:21:24-06:00 | orquestador.sh | Error en línea 31, código original 1
+2026-12-03T00:21:24-06:00 | orquestador.sh | Inicio: monitoreo.sh
+2026-12-03T00:21:24-06:00 | monitoreo.sh | Reportes de monitoreo actualizados
+2026-12-03T00:21:24-06:00 | orquestador.sh | Fin: monitoreo.sh (código=0)
+2026-12-03T00:21:24-06:00 | orquestador.sh | Inicio: analisis_logs.sh
+2026-12-03T00:21:24-06:00 | analisis_logs.sh | Access log copiado por SCP
+2026-12-03T00:21:24-06:00 | analisis_logs.sh | Reporte diario de access log generado
+2026-12-03T00:21:24-06:00 | orquestador.sh | Fin: analisis_logs.sh (código=0)
+2026-12-03T00:21:24-06:00 | orquestador.sh | Inicio: respaldo_versionado.sh
+2026-12-03T00:21:24-06:00 | respaldo_versionado.sh | Inicio de respaldo por SSH
+2026-12-03T00:21:25-06:00 | respaldo_versionado.sh | Integridad SHA-256 del respaldo verificada
+2026-12-03T00:21:25-06:00 | respaldo_versionado.sh | Respaldo registrado en Git: 0772d7a
+2026-12-03T00:21:25-06:00 | orquestador.sh | Fin: respaldo_versionado.sh (código=0)
+2026-12-03T00:21:25-06:00 | orquestador.sh | Inicio: auditoria_seguridad.sh
+2026-12-03T00:21:25-06:00 | auditoria_seguridad.sh | Inicio de auditoría de cuentas y permisos
+2026-12-03T00:21:25-06:00 | auditoria_seguridad.sh | Auditoría registrada: cuentas=23; /home=parcial; volumen=completa
+2026-12-03T00:21:25-06:00 | orquestador.sh | Fin: auditoria_seguridad.sh (código=0)
+2026-12-03T00:21:25-06:00 | orquestador.sh | Inicio: monitoreo.sh
+2026-12-03T00:21:25-06:00 | monitoreo.sh | Umbral numérico inválido
+2026-12-03T00:21:25-06:00 | monitoreo.sh | Error en línea 11, código original 1
+2026-12-03T00:21:25-06:00 | orquestador.sh | Fin: monitoreo.sh (código=1)
+2026-12-03T00:21:25-06:00 | orquestador.sh | Inicio: analisis_logs.sh
+2026-12-03T00:21:25-06:00 | analisis_logs.sh | Access log copiado por SCP
+2026-12-03T00:21:25-06:00 | analisis_logs.sh | Reporte diario de access log generado
+2026-12-03T00:21:25-06:00 | orquestador.sh | Fin: analisis_logs.sh (código=0)
+2026-12-03T00:21:25-06:00 | orquestador.sh | Inicio: monitoreo.sh
+2026-12-03T00:21:26-06:00 | monitoreo.sh | Reportes de monitoreo actualizados
+2026-12-03T00:21:26-06:00 | orquestador.sh | Fin: monitoreo.sh (código=0)
+2026-12-03T00:21:26-06:00 | orquestador.sh | Inicio: analisis_logs.sh
+2026-12-03T00:21:26-06:00 | analisis_logs.sh | Access log copiado por SCP
+2026-12-03T00:21:26-06:00 | analisis_logs.sh | Reporte diario de access log generado
+2026-12-03T00:21:26-06:00 | orquestador.sh | Fin: analisis_logs.sh (código=0)
+2026-12-03T00:21:26-06:00 | orquestador.sh | Inicio: respaldo_versionado.sh
+2026-12-03T00:21:26-06:00 | respaldo_versionado.sh | Inicio de respaldo por SSH
+2026-12-03T00:21:26-06:00 | respaldo_versionado.sh | Integridad SHA-256 del respaldo verificada
+2026-12-03T00:21:26-06:00 | respaldo_versionado.sh | Respaldo registrado en Git: 9262cb5
+2026-12-03T00:21:27-06:00 | orquestador.sh | Fin: respaldo_versionado.sh (código=0)
+2026-12-03T00:21:27-06:00 | orquestador.sh | Inicio: auditoria_seguridad.sh
+2026-12-03T00:21:27-06:00 | auditoria_seguridad.sh | Inicio de auditoría de cuentas y permisos
+2026-12-03T00:21:27-06:00 | auditoria_seguridad.sh | Auditoría registrada: cuentas=23; /home=parcial; volumen=completa
+2026-12-03T00:21:27-06:00 | orquestador.sh | Fin: auditoria_seguridad.sh (código=0)

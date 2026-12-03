@@ -7,7 +7,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/comun.sh"
 label=org.proyecto.noc
 # --close evita que los procesos persistentes del motor hereden el candado.
 if [[ ${NOC_BAJO_CANDADO:-} != 1 ]]; then
-  exec flock --close "$STATE/motor.lock" env NOC_BAJO_CANDADO=1 "$BASE/desplegar_entorno.sh" "$@"
+  exec flock --close "$STATE/motor.lock" env NOC_BAJO_CANDADO=1 "$BASE/scripts/desplegar_entorno.sh" "$@"
 fi
 registro 'Inicio del despliegue'
 motor
@@ -57,7 +57,19 @@ else
   ssh-keygen -y -f "$STATE/id_ed25519" > "$STATE/montajes/authorized_keys"
 fi
 chmod 644 "$STATE/montajes/authorized_keys"
-install -m 644 "$BASE/infra/nginx.conf" "$STATE/montajes/nginx.conf"
+config_nginx=$STATE/montajes/nginx.conf
+if [[ ! -e $config_nginx ]]; then
+  install -m 644 "$BASE/infra/nginx.conf" "$config_nginx"
+elif ! cmp -s "$BASE/infra/nginx.conf" "$config_nginx"; then
+  # Nginx tiene montado el archivo por inode. Conservarlo mantiene el montaje y su etiqueta.
+  cat "$BASE/infra/nginx.conf" > "$config_nginx"
+fi
+# Recuperar instalaciones previas que reemplazaron el archivo dentro del montaje compartido.
+if command -v getenforce >/dev/null && [[ $(getenforce) != Disabled ]] &&
+  [[ $(stat -c %C "$STATE/montajes") == *:container_file_t:* ]] &&
+  [[ $(stat -c %C "$config_nginx") != *:container_file_t:* ]]; then
+  chcon --reference="$STATE/montajes" "$config_nginx"
+fi
 registro 'Clave pública y configuración de laboratorio preparadas'
 archivo_imagen=localhost/proyecto-final-noc-archivos:1
 if ! "$ENGINE" image inspect "$archivo_imagen" >/dev/null 2>&1; then

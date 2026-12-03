@@ -8,10 +8,12 @@ tmp=$(mktemp -d "$STATE/analisis.XXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
 if (( $# )); then
   cp -- "$1" "$tmp/origen"
+  origen=${1##*/}
   registro 'Origen de análisis local'
 else
   transporte
   scp -q -P 2222 "${SSH_OPTS[@]}" "$BASTION:/srv/web/logs/access.log" "$tmp/origen"
+  origen='Bastion:/srv/web/logs/access.log (SCP)'
   registro 'Access log copiado por SCP'
 fi
 sed -E 's/\[([0-9]{2})\/([A-Za-z]{3})\/([0-9]{4}):/\[\3-\2-\1T/; s/\?[^ "]*//g' "$tmp/origen" > "$tmp/normal"
@@ -23,10 +25,12 @@ filtro() {
 bre=$(filtro ' [45][0-9][0-9] [0-9][0-9]*$' "$tmp/campos" | wc -l)
 corporativa=${NOC_RED_ERE:-'^(127\.|::1$|192\.0\.2\.)'}
 {
+  printf 'Origen: %s\n' "$origen"
+  sha256sum < "$tmp/origen" | awk '{print "SHA-256 de entrada: " $1}'
   printf 'Fecha de generación: %s\nErrores 4xx/5xx (BRE): %s\n' "$(date -Iseconds)" "$bre"
   awk '{total++; cod[$3]++; ips[$1]++; rutas[$2]++; bytes+=$4}
        END {printf "Total: %d\nBytes: %d\n", total, bytes;
-            for (k in cod) printf "Código %s: %d\n",k,cod[k]}' "$tmp/campos"
+            for (k=100; k<=599; k++) if (k in cod) printf "Código %s: %d\n",k,cod[k]}' "$tmp/campos"
   printf '\nTop 5 IPs\n'
   awk '{n[$1]++} END {for(k in n) print n[k],k}' "$tmp/campos" | sort -k1,1nr -k2,2 | sed -n '1,5p'
   printf '\nTop 5 rutas\n'

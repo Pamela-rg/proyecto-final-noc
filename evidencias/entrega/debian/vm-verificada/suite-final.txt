@@ -1,0 +1,161 @@
+$ hostname; systemd-detect-virt; cat /etc/os-release; uname -r; free -m; df -h /; podman --version
+2026-12-03T00:31:04-06:00
+noc-debian-lab
+kvm
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+13.7
+6.12.107+deb13-amd64
+               total        used        free      shared  buff/cache   available
+Mem:            3921         397        3503           0         231        3524
+/dev/vda1        23G  1.5G   20G   8% /
+podman version 5.4.2
+77dddb99e8f64f72fe4f440ff30321ea8d2d7660188fb7defb4f5a8fa8e22986  scripts/analisis_logs.sh
+c0ddb6c5231bd5a85c0675dbb4e745032d8b20982a5d6f77833eb42ba55b5151  scripts/auditoria_seguridad.sh
+aa0a1b5193dd07d32ea9a6de30e1dac6e4871c92585bd725c6f105df6483d27b  scripts/desplegar_entorno.sh
+ae6e0d791b720a74051e6c3288bc3943e6e43a0b0db08268cc77e2a7dd4af8c5  scripts/monitoreo.sh
+1d7e3a3e5be5ca3d49f73e6d0b961db81ffeadb2a6ee0e91e9546bf3acb9c8a7  scripts/orquestador.sh
+bc8f453b6159fb783aa793de686d3fe7dc7b32e918140e9a7669139e14474c3d  scripts/respaldo_versionado.sh
+4fa86b9fe27dceee4d474cda516a09ae0a92e96b23eb147e12c4412f1d735eff  pruebas/verificar-cierre.sh
+
+$ NOC_ENGINE=podman bash pruebas/verificar-cierre.sh
+
+[2026-12-03T00:31:04-06:00] Sintaxis y permisos de ejecución
+
+[2026-12-03T00:31:04-06:00] Despliegue, puertos y permisos efectivos de SSH
+Portal NOC de laboratorio
+true
+red-segura
+2222/tcp -> 127.0.0.1:2222
+true
+red-segura
+80/tcp -> 127.0.0.1:8080
+true
+red-segura
+22/tcp -> 127.0.0.1:2223
+volumen_web /srv/web
+volumen_archivos /datos
+SSH sin clave denegado (puerto 2222)
+SSH sin clave denegado (puerto 2223)
+SFTP: escritura y lectura idénticas
+
+[2026-12-03T00:31:06-06:00] Redepliegue y recuperación del portal sin cambio de IDs
+Portal NOC de laboratorio
+Segundo despliegue: IDs e inode conservados, configuración legible por Bastion
+Portal NOC de laboratorio
+
+[2026-12-03T00:31:10-06:00] Monitoreo, umbrales normales y alertas locales
+fecha,disco_pct,memoria_pct,carga_1m
+Umbrales normales: TXT y CSV generados sin alertas nuevas
+Prueba controlada: umbrales de disco y memoria fijados en 0 %
+2026-12-03T00:31:10-06:00 | Umbral superado: disco 8 > 0
+2026-12-03T00:31:10-06:00 | Umbral superado: memoria 10.89 > 0
+
+[2026-12-03T00:31:10-06:00] Análisis sintético y análisis vía SCP
+Origen: access.txt
+SHA-256 de entrada: f7e9140253c394266ac2d07e52cee0c3de243b60c4e50b9ee941d5a56f619510
+Total: 5
+Código 200: 1
+Código 401: 2
+Código 403: 1
+Código 503: 1
+Errores 4xx/5xx (BRE): 4
+Bytes: 300
+192.0.2.10 2
+198.51.100.20 /admin 403 40
+198.51.100.20
+Origen: ranking.6V9Qyo
+SHA-256 de entrada: 1b0809914206ff5a6e451a7b2077a593a5f0e477cad0df01ee7905311dd4948f
+Total: 21
+Código 200: 21
+Código 200: 21
+Bytes: 210
+Top 5 IPs ordenado y truncado
+Top 5 rutas ordenado y truncado
+Origen: Bastion:/srv/web/logs/access.log (SCP)
+SHA-256 de entrada: e1a9bb57ee4143b8dc252afd0d734ff940493560bb44c3f6651afbbed8c3cd54
+Total: 73
+Código 200: 37
+Código 401: 18
+Código 403: 9
+Código 404: 9
+Código 401: 18
+Código 403: 9
+Código 404: 9
+
+[2026-12-03T00:31:11-06:00] Respaldo repetido, SHA-256 e historial
+access.log: OK
+nginx.conf: OK
+access.log: OK
+nginx.conf: OK
+SHA-256 de la instantánea en Bastion:
+e1a9bb57ee4143b8dc252afd0d734ff940493560bb44c3f6651afbbed8c3cd54  access.log
+2ed2ea5fde03e3e0780d8ddcddd6084a9e1cd22b24dca26ddfd785eb58287d9a  nginx.conf
+SHA-256 calculado en destino:
+e1a9bb57ee4143b8dc252afd0d734ff940493560bb44c3f6651afbbed8c3cd54  access.log
+2ed2ea5fde03e3e0780d8ddcddd6084a9e1cd22b24dca26ddfd785eb58287d9a  nginx.conf
+access.log: OK
+nginx.conf: OK
+access.log: OK
+nginx.conf: OK
+Restauración temporal e integridad Git verificadas
+
+[2026-12-03T00:31:12-06:00] Auditoría individual, global y usuario inexistente
+1,root,grupos_secundarios_vacios
+Usuario inexistente
+Error en auditoria_seguridad.sh, línea 14, código original 1
+Código 1 verificado
+volumen_archivos,1,completa
+/home 0777: 1 (parcial)
+Accesos denegados en /home: 9
+1,regular,home_inexistente;shell_no_estandar;uid_duplicado;grupos_secundarios_vacios
+
+[2026-12-03T00:31:14-06:00] Orquestador, rutas exitosas y error controlado
+Uso: orquestador.sh [-m] [-l] [-r] [-a] [-t] [-h]
+Uso: orquestador.sh [-m] [-l] [-r] [-a] [-t] [-h]
+Opción inválida
+Error en orquestador.sh, línea 31, código original 1
+Código 1 verificado
+Opción -m ejecutada con código 0
+Opción -l ejecutada con código 0
+access.log: OK
+nginx.conf: OK
+Opción -r ejecutada con código 0
+Opción -a ejecutada con código 0
+Umbral numérico inválido
+Error en monitoreo.sh, línea 11, código original 1
+Código 1 verificado
+2026-12-03T00:31:16-06:00 | monitoreo.sh | fin | código=1
+2026-12-03T00:31:16-06:00 | analisis_logs.sh | fin | código=0
+access.log: OK
+nginx.conf: OK
+2026-12-03T00:31:16-06:00 | monitoreo.sh | fin | código=0
+2026-12-03T00:31:16-06:00 | analisis_logs.sh | fin | código=0
+2026-12-03T00:31:17-06:00 | respaldo_versionado.sh | fin | código=0
+2026-12-03T00:31:18-06:00 | auditoria_seguridad.sh | fin | código=0
+
+[2026-12-03T00:31:18-06:00] Todas las comprobaciones de este entorno pasaron
+
+Código de salida de la suite: 0
+
+$ journalctl --since inicio (conteo por etiqueta, mensajes de esta ejecución)
+despliegue_noc: 33
+monitoreo: 8
+analisis_logs.sh: 12
+respaldo_versionado.sh: 12
+auditoria_seguridad: 13
+orquestador: 22
+
+$ tail -n 6 auditoria.log
+2026-12-03T00:31:17-06:00 | respaldo_versionado.sh | Respaldo registrado en Git: c7eaa18
+2026-12-03T00:31:17-06:00 | orquestador.sh | Fin: respaldo_versionado.sh (código=0)
+2026-12-03T00:31:17-06:00 | orquestador.sh | Inicio: auditoria_seguridad.sh
+2026-12-03T00:31:17-06:00 | auditoria_seguridad.sh | Inicio de auditoría de cuentas y permisos
+2026-12-03T00:31:18-06:00 | auditoria_seguridad.sh | Auditoría registrada: cuentas=24; /home=parcial; volumen=completa
+2026-12-03T00:31:18-06:00 | orquestador.sh | Fin: auditoria_seguridad.sh (código=0)
+
+$ podman inspect (antes de cerrar SSH)
+servidor-ssh 845e4b52c88756d653565d7ee5af7d80374124643d9e17a1bf9ed94e5484d2aa 2026-12-02 22:00:41.192056784 -0600 CST true
+servidor-web 9e90177c5a34e56415fe9d67bda869ed40f0ada98c8cf2b1e94cbb0e26bde0b5 2026-12-03 00:31:09.62273651 -0600 CST true
+servidor-archivos 7b6fc1cf251efb7f418b94f08c1959d636aa5198989929bb27c9dac6a69d7844 2026-12-02 22:00:41.627340475 -0600 CST true
+2026-12-03T00:31:18-06:00
+Tras cerrar SSH y abrir una sesión nueva: IDs, arranques y estados idénticos

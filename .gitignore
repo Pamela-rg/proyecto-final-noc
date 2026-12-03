@@ -21,3 +21,7 @@ id_operacion*
 !/evidencias/entrega/fedora44/
 /evidencias/entrega/*/*
 !/evidencias/entrega/*/*.png
+!/evidencias/entrega/debian/vm-verificada/
+!/evidencias/entrega/fedora44/vm-verificada/
+!/evidencias/entrega/*/vm-verificada/*.txt
+!/evidencias/entrega/*/vm-verificada/*.png

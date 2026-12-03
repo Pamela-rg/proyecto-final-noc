@@ -49,8 +49,12 @@ ids() {
   "$ENGINE" network inspect --format '{{.ID}}' red-segura
 }
 antes=$(ids)
+config_inode=$(stat -c %i "$STATE/montajes/nginx.conf")
 ./scripts/desplegar_entorno.sh
 [[ $(ids) == "$antes" ]]
+[[ $(stat -c %i "$STATE/montajes/nginx.conf") == "$config_inode" ]]
+ssh "${SSH_OPTS[@]}" -p 2222 "$BASTION" 'test -r /entrada/nginx.conf'
+printf 'Segundo despliegue: IDs e inode conservados, configuración legible por Bastion\n'
 "$ENGINE" stop servidor-web >/dev/null
 ./scripts/desplegar_entorno.sh
 [[ $(ids) == "$antes" ]]
@@ -64,13 +68,20 @@ NOC_DISCO_MAX=100 NOC_MEM_MAX=100 NOC_CARGA_MAX=999999 ./scripts/monitoreo.sh
 [[ -s reportes/monitoreo.txt && -s reportes/monitoreo.csv ]]
 grep -E '^fecha,|^Fecha,' reportes/monitoreo.csv
 printf 'Umbrales normales: TXT y CSV generados sin alertas nuevas\n'
+printf 'Prueba controlada: umbrales de disco y memoria fijados en 0 %%\n'
 NOC_DISCO_MAX=0 NOC_MEM_MAX=0 ./scripts/monitoreo.sh
 grep -F 'Umbral superado: disco' alertas.log | tail -n1
 grep -F 'Umbral superado: memoria' alertas.log | tail -n1
 paso 'Análisis sintético y análisis vía SCP'
 ./scripts/analisis_logs.sh fixtures/access.txt
 r=reportes/reporte_logs_$(date +%F).txt
-grep -Fx 'Total: 5' "$r"
+resumen_http() {
+  grep -E '^(Origen:|SHA-256 de entrada:|Total:|Código [0-9]{3}:)' "$r"
+  awk '/^Total: / {total=$2; encontrados++} /^Código [0-9]+: / {cuenta+=$3}
+       END {exit !(encontrados==1 && cuenta==total)}' "$r"
+}
+resumen_http
+grep -Fxq 'Total: 5' "$r"
 grep -Fx 'Errores 4xx/5xx (BRE): 4' "$r"
 grep -Fx 'Bytes: 300' "$r"
 grep -Fx '192.0.2.10 2' "$r"
@@ -84,7 +95,8 @@ for n in {1..6}; do
   done
 done > "$ranking"
 ./scripts/analisis_logs.sh "$ranking"
-grep -Fx 'Total: 21' "$r"
+resumen_http
+grep -Fxq 'Total: 21' "$r"
 grep -Fx 'Código 200: 21' "$r"
 grep -Fx 'Bytes: 210' "$r"
 for seccion in IPs rutas; do
@@ -100,6 +112,7 @@ for ruta in login login admin ausente; do
   curl -sS -o /dev/null "http://127.0.0.1:8080/$ruta"
 done
 ./scripts/analisis_logs.sh
+resumen_http
 for codigo in 401 403 404; do
   grep -E "^Código $codigo: [1-9][0-9]*$" "$r"
 done
@@ -108,7 +121,10 @@ paso 'Respaldo repetido, SHA-256 e historial'
 primero=$(git -C respaldos rev-parse HEAD)
 ./scripts/respaldo_versionado.sh
 [[ $(git -C respaldos rev-parse HEAD^) == "$primero" ]]
-(cd respaldos && sha256sum -c SHA256SUMS)
+printf 'SHA-256 de la instantánea en Bastion:\n'
+cat respaldos/SHA256SUMS
+printf 'SHA-256 calculado en destino:\n'
+(cd respaldos && sha256sum access.log nginx.conf && sha256sum -c SHA256SUMS)
 restauracion=$(mktemp -d "$STATE/prueba-restauracion.XXXXXX")
 trap 'rm -rf -- "$restauracion"' EXIT
 git clone -q --no-local respaldos "$restauracion/copia"
@@ -127,6 +143,7 @@ trap limpiar EXIT
 "$ENGINE" exec servidor-archivos chmod 0777 "$archivo_demo"
 ./scripts/auditoria_seguridad.sh
 grep -E '^volumen_archivos,[1-9][0-9]*,completa$' reportes/auditoria_permisos.csv
+grep -E '^/home 0777:|^Accesos denegados en /home:' reportes/auditoria.txt
 limpiar
 trap - EXIT
 cuentas=$(mktemp -d "$STATE/prueba-cuentas.XXXXXX")

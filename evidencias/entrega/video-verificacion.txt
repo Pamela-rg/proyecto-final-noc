@@ -1,3 +1,8 @@
+Grabación continua de terminal SSH en Debian 13.7 y Fedora 44, con un segmento adicional de la corrección de SELinux en Fedora.
 codec_name=h264
-duration=360.000000
-Decodificación completa: 0
+width=1222
+height=654
+duration=338.000000
+Decodificación completa con ffmpeg -xerror: 0.
+Detección de negro con blackdetect: 0 intervalos.
+Revisión visual de las 16 etapas en ambos invitados y de la corrección final.

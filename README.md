@@ -67,16 +67,16 @@ Cron opcional, con el motor ya accesible para la cuenta que ejecuta cron.
 
 ## Resultados comprobados y límites
 
-La suite funcional del 2 de diciembre de 2026 terminó con código 0 en Debian 13.7 con Podman 5.4.2 y Fedora 44 con Podman 5.8.1 y SELinux enforcing. Se comprobó la persistencia de los tres servicios tras reconectar por SSH, la restauración de respaldos y los registros de los seis scripts en syslog. La lectura de `/home` quedó parcial por nueve denegaciones por VM. El volumen de archivos sí se auditó por completo. Podman fue el motor probado.
+La suite funcional del 3 de diciembre de 2026 terminó con código 0 en Debian 13.7 con Podman 5.4.2 y Fedora 44 con Podman 5.8.1 y SELinux enforcing. Se comprobó la persistencia de los tres servicios tras reconectar por SSH, la restauración de respaldos y los registros de los seis scripts en syslog. La lectura de `/home` quedó parcial por nueve denegaciones por VM. El volumen de archivos sí se auditó por completo. Podman fue el motor probado.
 
 Para repetir las pruebas en una VM, ejecute `NOC_ENGINE=podman ./pruebas/verificar.sh`. En el laboratorio existente, los accesos locales están en `.estado/noc-debian-lab/conectar` y `.estado/fedora44-noc-lab/conectar`. Las configuraciones y credenciales de esas VMs son locales.
 
 ## Evidencia de entrega
 
-La [matriz de aceptación](PRUEBAS.md) enlaza las salidas de Debian 13.7 y Fedora 44. El directorio [evidencias/entrega](evidencias/entrega) contiene capturas de terminal, bitácoras de las pruebas y la [demostración de seis minutos](evidencias/entrega/video-demostrativo-noc.mp4). Compruebe su integridad desde la raíz con `sha256sum -c evidencias/entrega/SHA256SUMS.txt`.
+La [matriz de aceptación](PRUEBAS.md) enlaza las salidas de Debian 13.7 y Fedora 44. El directorio [evidencias/entrega](evidencias/entrega) contiene capturas de terminal, bitácoras de las pruebas y la [grabación de terminal en ambos invitados](evidencias/entrega/video-demostrativo-noc.mp4). Compruebe su integridad desde la raíz con `sha256sum -c evidencias/entrega/SHA256SUMS.txt`.
 
 Repita la suite en cada VM con `NOC_ENGINE=podman ./pruebas/verificar.sh`. La suite clona el repositorio de respaldos en un directorio temporal, verifica SHA-256 y ejecuta `git fsck`. Las pruebas usan alertas en archivo y no requieren correo. Al concluir, abra una conexión SSH nueva y confirme con `podman ps` y `curl -fsS http://127.0.0.1:8080/` que los servicios siguen activos.
 
-La bitácora operativa `auditoria.log` se genera en cada instalación. En Git se incluyen extractos de las dos ejecuciones de cierre con formato `fecha | script | mensaje`, además de salidas revisadas, capturas y video. El historial operativo del anfitrión, las claves, los discos, las ISO, los bundles y los demás archivos de trabajo se conservan localmente.
+La bitácora operativa `auditoria.log` se genera en cada instalación con formato `fecha | script | mensaje`. Las salidas de cada ejecución conservan un extracto de esa bitácora y un conteo separado del journal. El historial operativo del anfitrión, las claves, los discos, las ISO, los bundles y los demás archivos de trabajo se conservan localmente.
 
-Los archivos `evidencias/demostracion-noc.mp4` y `evidencias/demostracion-noc-debian-vm.mp4` son grabaciones auxiliares históricas. Los clips de trabajo en `.local-tools/` se conservan localmente.
+Los archivos `evidencias/demostracion-noc.mp4` y `evidencias/demostracion-noc-debian-vm.mp4` son grabaciones auxiliares históricas, junto con la secuencia previa de capturas archivada en `evidencias/archivo-historico/`. Los clips de trabajo en `.local-tools/` se conservan localmente.
