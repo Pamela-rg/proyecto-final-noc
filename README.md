@@ -51,7 +51,7 @@ Los seis scripts registran en `auditoria.log` y en syslog mediante `logger`. Los
 
 Ejecute `./pruebas/verificar.sh` para validar sintaxis, puertos, red, volúmenes, rechazo sin clave, transferencia SFTP, redepliegue con IDs conservados, recuperación del portal, métricas, alertas, BRE/ERE, SCP, integridad de respaldos, permisos 0777 y estados de orquestación. La prueba detiene y reinicia únicamente el portal del proyecto y usa archivos sintéticos temporales.
 
-En Fedora 44, compruebe primero `cat /etc/os-release` y `podman info`. Clone este proyecto en `~/proyecto_final`, ejecute la misma suite con `NOC_ENGINE=podman` y conserve la salida y el código de retorno en `evidencias/`. Las realizaciones observadas se describen en [PRUEBAS.md](PRUEBAS.md).
+Para reproducir la prueba de Fedora 44, compruebe primero `cat /etc/os-release` y `podman info`. Clone este proyecto en `~/proyecto_final`, ejecute la misma suite con `NOC_ENGINE=podman` y conserve la salida y el código de retorno en `evidencias/`. Las realizaciones observadas se describen en [PRUEBAS.md](PRUEBAS.md).
 
 Si un servicio quedó detenido, corrija la causa y repita `./desplegar_entorno.sh`. Confirme los puertos y revise `auditoria.log`, el estado del motor y los logs del contenedor correspondiente. Si cambia inesperadamente una clave de host, confirme primero la propiedad y causa del cambio y preserve una copia de `.estado/known_hosts` antes de actualizar la confianza. El despliegue detiene el proceso si encuentra nombres de recursos que no pertenecen al proyecto.
 
@@ -79,3 +79,11 @@ Para entrar en esta VM desde el anfitrión, use `.estado/noc-debian-lab/conectar
 Para repetir la instalación en otra máquina, use una ISO oficial amd64, disco virtual dedicado, NAT de usuario con una publicación SSH en loopback y un usuario del laboratorio con autenticación por clave. Instale Podman, uidmap, passt, git, curl, procps y los paquetes cliente y servidor de OpenSSH. Copie el código versionado a `~/proyecto_final` dentro de la VM. Consulte la [guía de instalación automatizada de Debian](https://www.debian.org/releases/trixie/amd64/apbs04.en.html) y la [documentación de QEMU](https://www.qemu.org/docs/master/system/invocation.html) para preparar una instalación desatendida.
 
 En esta VM se habilitó la persistencia de la cuenta de laboratorio con systemd-logind para que Podman rootless conserve los servicios al cerrar la conexión SSH. Tras apagar y volver a arrancar la VM, ejecute `./desplegar_entorno.sh` dentro del invitado.
+
+## Laboratorio Fedora 44 aislado
+
+La VM `fedora44-noc-lab` usa QEMU/KVM, 4 vCPU, 6 GiB de RAM, disco QCOW2 de 32 GiB y NAT de usuario. Su SSH por clave solo se reenvía a `127.0.0.1:49244` en el anfitrión. Los puertos NOC quedan en loopback dentro de la VM. La edición Server Netinstall permite instalación desatendida por Kickstart. El instalador de Workstation Live no admite ese flujo.
+
+En una instalación mínima incluya `systemd-pam` junto con Podman, passt, Netavark, Aardvark DNS, OpenSSH cliente y servidor, git-core, curl, procps-ng e iproute. Habilite la persistencia de la cuenta de laboratorio mediante `loginctl enable-linger` con privilegios dentro del invitado. Mantenga SELinux en modo enforcing. La máquina local se administra con `.estado/fedora44-noc-lab/conectar`, o con `.estado/fedora44-noc-lab/arrancar` si está apagada.
+
+La suite comprueba también los límites de los rankings, los umbrales normales y excedidos, los casos sintéticos de usuarios y la propagación de errores del orquestador. La auditoría de `/home` cuenta accesos denegados y omite las rutas de los reportes.

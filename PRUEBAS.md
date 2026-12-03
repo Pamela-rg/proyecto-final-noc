@@ -21,7 +21,7 @@ En intentos iniciales, el Podman extraído necesitó una política de imágenes 
 
 ## Límites
 
-- Fedora 44 no se identificó entre los entornos disponibles. Su ejecución y evidencia quedan pendientes. La receta de repetición figura en el README.
+- Fedora 44 aún no estaba disponible durante esta primera etapa. La validación posterior figura al final de este reporte.
 - Se validó Podman. Docker queda como segundo motor compatible en el script y pendiente de prueba.
 - GitHub CLI instalado localmente devolvió código 1 por ausencia de sesión. La interfaz de control del navegador devolvió que el host no estaba disponible. El repositorio local quedó preparado y la publicación privada queda pendiente de una sesión autenticada.
 
@@ -33,6 +33,16 @@ La revisión `f7dd520` se desplegó a partir de un disco nuevo. La ISO oficial d
 
 La suite funcional dentro de la VM devolvió **0**. El primer despliegue descargó las imágenes y construyó el servidor Alpine. Las pruebas comprobaron los tres servicios, puertos en loopback, red, montajes compartidos, rechazo de SSH sin clave, transferencia SFTP, redepliegue con IDs conservados, reinicio del portal, métricas y alertas, análisis local y por SCP, respaldos SHA-256, archivo sintético 0777 y la ejecución de las cuatro operaciones del orquestador. Se observó código 1 para el usuario inexistente y la opción inválida. El análisis del archivo sintético produjo 5 peticiones, 4 errores y 300 bytes. La auditoría de `/home` fue parcial con la cuenta de laboratorio; la del volumen de archivos tuvo cobertura completa.
 
-Las salidas de la VM se guardaron en `evidencias/*_vm-suite-debian.txt` y el índice de capturas en `evidencias/indice-capturas.txt`. Las limitaciones de Fedora 44, la prueba con Docker y la autenticación de GitHub siguen vigentes.
+Las salidas de la VM se guardaron en `evidencias/*_vm-suite-debian.txt` y el índice de capturas en `evidencias/indice-capturas.txt`. La ejecución posterior en Fedora 44 se documenta abajo. Podman cumple el requisito de motor del PDF.
 
 Al cerrar la sesión SSH inicial, systemd detenía el gestor de usuario y los contenedores. Se habilitó la persistencia de la cuenta del laboratorio en la VM y se volvió a desplegar. La comprobación posterior a la desconexión se registra en `evidencias/vm-persistencia.txt`.
+
+## Revalidación ampliada en Debian y Fedora 44
+
+El 2 de diciembre de 2026, la revisión de scripts y suite `c7c8858` pasó con código 0 en Debian 13.7 con Podman 5.4.2 y en Fedora Server 44 con Podman 5.8.1. Debian reutilizó la VM existente. Fedora se instaló en una VM nueva desde la ISO x86_64 cuyo CHECKSUM validó la firma de Fedora 44 y cuyo SHA-256 coincidió.
+
+Fedora conserva SELinux en modo enforcing. El primer intento del instalador no encontró git-core ni slirp4netns en el repositorio Server. Se agregó el repositorio Everything y se empleó passt. El primer despliegue encontró que la instalación mínima omitía systemd-pam. Se instaló ese paquete, se comprobó el gestor de usuario y la suite pasó al repetirla. No se modificaron mecanismos de seguridad del anfitrión.
+
+En ambos sistemas se verificaron red, puertos, montajes, autenticación por clave, SFTP, recuperación del portal, alertas sin correo, rankings de cinco entradas, archivos y usuarios sintéticos, copias por SCP, hashes, commits de respaldo y opciones del orquestador. Se verificó código 1 en los fallos controlados y la continuidad de la operación posterior. La auditoría de `/home` fue parcial en ambas VMs, con nueve accesos denegados en cada una. La cobertura del volumen fue completa.
+
+Las salidas por sistema están en `evidencias/*_debian-revalidacion.txt` y `evidencias/*_fedora44-validacion.txt`. El índice de capturas, los reportes y las bitácoras originales quedan en `evidencias/`.
