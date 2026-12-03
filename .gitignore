@@ -1,0 +1,10 @@
+/.local-tools/
+/.estado/
+/evidencias/
+/reportes/
+/respaldos/
+*.log
+.env*
+*.pem
+*.key
+id_ed25519*
